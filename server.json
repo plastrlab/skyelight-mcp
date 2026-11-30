@@ -3,7 +3,7 @@
   "name": "ai.skyelight/mcp",
   "title": "Skyelight",
   "description": "Website feedback for your coding agent: comments pinned to the exact element, with its code.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "websiteUrl": "https://skyelight.ai/docs/mcp?ref=mcp-registry",
   "repository": {
     "url": "https://github.com/plastrlab/skyelight-mcp",
@@ -28,7 +28,7 @@
     {
       "registryType": "npm",
       "identifier": "@skyelight/mcp",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "transport": {
         "type": "stdio"
       },

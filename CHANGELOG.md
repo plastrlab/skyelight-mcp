@@ -11,6 +11,17 @@ keeps working. A **patch** is a fix or a wording change. A **major** would be
 removing a tool or an argument, or changing what an existing field means, and
 there has not been one.
 
+## 1.3.0 — 2026-11-30
+
+### Changed
+
+- **`list_projects` names a placeholder project.** An account that connects
+  from an agent now starts with a space and a project called "My first
+  project". `list_projects` marks it (`placeholder: true`), and
+  `create_project` renames it while it holds no feedback, so the first
+  project is the one the person asked for.
+  The server instructions mention it.
+
 ## 1.2.0 — 2026-11-18
 
 ### Added

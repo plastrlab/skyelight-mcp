@@ -33,8 +33,9 @@ export const INSTRUCTIONS =
   "change no code, even if asked to in chat; the go-ahead is the hand-off being " +
   "switched to fix in Skyelight. On fix, make the change, following any plan " +
   "or findings already on the thread. " +
-  "A new account can be empty. With no project, ask what site or app the " +
-  "feedback is for and call create_project; with no feedback yet, its " +
+  "A new account can be empty. With no project, or only a placeholder one, " +
+  "ask what site or app the feedback is for and call create_project; with " +
+  "no feedback yet, its " +
   "answer says how to leave the first.";
 
 const PROJECT_HINT =
@@ -609,6 +610,13 @@ export function renderProjects(result) {
     const when = p.lastActivityAt ? ` · ${ago(p.lastActivityAt)}` : "";
     lines.push(`  ${p.name}${spans ? ` (${p.workspace.name})` : ""}${when}`);
     lines.push(`    ${p.id}${p.repo ? ` — ${p.repo}` : ""}`);
+    // Made when they connected, under a stock name. `create_project`
+    // renames it while it is empty.
+    if (p.placeholder) {
+      lines.push(
+        "    A placeholder, made when this account connected. Ask what site or app the feedback is for, then call create_project with its name: that renames this project.",
+      );
+    }
   }
   lines.push("");
   lines.push(
