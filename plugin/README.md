@@ -15,8 +15,8 @@ people asked for and tell them when it's done.
 - **A skill, `skyelight-feedback`.** How to work through feedback: catch up,
   read the whole thread, check the files you'll touch, post what you changed,
   and leave resolving to the person who asked.
-- **Two commands.** `whats-new` catches you up; `fix-feedback` picks up an
-  item and fixes it. In Claude Code they are `/skyelight:whats-new` and
+- **Two skills you run by name.** `whats-new` catches you up; `fix-feedback`
+  picks up an item and fixes it. In Claude Code they are `/skyelight:whats-new` and
   `/skyelight:fix-feedback`.
 
 ## Install
@@ -67,4 +67,4 @@ the editor it came through (Claude Code or Cursor) shown beside the timestamp.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Using it needs a Skyelight account.
+MIT. See [LICENSE](LICENSE.md). Using it needs a Skyelight account.

@@ -47,9 +47,9 @@ describe("the Gemini CLI extension", () => {
     );
   });
 
-  test("ports every plugin command", () => {
-    const plugin = readdirSync(join(root, "plugin/commands"))
-      .map((f) => f.replace(/\.md$/, ""))
+  test("ports every plugin skill that is run by name", () => {
+    const plugin = readdirSync(join(root, "plugin/skills"))
+      .filter((name) => name !== "skyelight-feedback")
       .sort();
     const gemini = readdirSync(join(root, "commands/skyelight"))
       .map((f) => f.replace(/\.toml$/, ""))
@@ -60,6 +60,20 @@ describe("the Gemini CLI extension", () => {
       assert.match(toml, /^description = "/m);
       assert.ok(toml.includes("{{args}}"), `${name} passes its arguments`);
       assert.ok(!toml.includes("$ARGUMENTS"), `${name} uses Claude's syntax`);
+    }
+  });
+
+  // Anthropic's directory refuses files outside this list, and files Claude
+  // Code loads as a command, an agent or settings, unless the publisher is
+  // Verified. It refused plugin 1.0.8 on that rule.
+  test("the plugin folder holds only what Claude's directory accepts", () => {
+    const files = readdirSync(join(root, "plugin"), { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile())
+      .map((f) => join(f.parentPath ?? f.path, f.name).slice(join(root, "plugin").length + 1));
+    assert.ok(files.length > 0);
+    for (const file of files) {
+      assert.match(file, /\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/, file);
+      assert.doesNotMatch(file, /(^|\/)(commands|agents|hooks|bin)\/|(^|\/)settings[^/]*\.json$/, file);
     }
   });
 });

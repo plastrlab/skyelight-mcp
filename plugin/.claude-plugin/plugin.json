@@ -1,7 +1,7 @@
 {
   "name": "skyelight",
   "displayName": "Skyelight",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Read the feedback people pinned on your app, see it by source file before you edit, and report back when the work is done.",
   "author": {
     "name": "Skyelight",
@@ -18,7 +18,7 @@
     "mcp",
     "skyelight"
   ],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.skyelight.ai/docs/mcp",
   "supportUrl": "https://github.com/plastrlab/skyelight-mcp/issues",
   "privacyPolicyUrl": "https://www.skyelight.ai/privacy-policy",

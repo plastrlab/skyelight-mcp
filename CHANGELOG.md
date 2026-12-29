@@ -11,6 +11,13 @@ keeps working. A **patch** is a fix or a wording change. A **major** would be
 removing a tool or an argument, or changing what an existing field means, and
 there has not been one.
 
+## Plugin 1.0.9 — 2026-12-29
+
+The npm package is unchanged. In the Claude Code and Cursor plugin,
+`fix-feedback` and `whats-new` are now skills instead of command files, and the
+license is `LICENSE.md`. Claude's plugin directory doesn't accept command files
+or files with no extension from this publisher. You run both by the same names.
+
 ## 1.4.0 — 2026-12-29
 
 ### Changed
