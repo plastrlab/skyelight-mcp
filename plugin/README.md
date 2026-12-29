@@ -35,8 +35,8 @@ The first time your agent connects, it opens a browser to sign in to
 Skyelight (OAuth). No API key is stored in the plugin or in your settings.
 
 You need a Skyelight account and a seat (owner, admin or collaborator), on
-any plan. On Free, your agent works 25 threads a month; Pro and above have no
-limit. Plans: https://www.skyelight.ai/docs/plans
+any plan. On Free, your agent gets 25 tool calls a month; Pro and above have
+no limit. Plans: https://www.skyelight.ai/docs/plans
 
 ## What data it sends
 
@@ -67,5 +67,4 @@ the editor it came through (Claude Code or Cursor) shown beside the timestamp.
 
 ## License
 
-Proprietary; free to install and use with a Skyelight account. See
-[LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Using it needs a Skyelight account.

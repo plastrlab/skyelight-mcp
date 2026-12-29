@@ -126,7 +126,8 @@ function fakeClient(responses = {}) {
           project: { id: "p9", name: body.name, slug: "acme" },
           workspace: { id: "w1", name: "Acme Space", slug: "acme-space" },
           firstFeedback: {
-            sampleUrl: "https://app.skyelight.ai/welcome?ws=acme-space&step=pin&p=acme",
+            sampleUrl:
+              "https://app.skyelight.ai/welcome?ws=acme-space&step=pin&p=acme",
             extensionUrl: "https://chromewebstore.google.com/detail/x",
             projectUrl: "https://app.skyelight.ai/w/acme-space/p/acme",
             canAddBadge: true,
@@ -1386,7 +1387,9 @@ describe("a new, empty account (SKY-504)", () => {
     const text = renderWorkspaces({
       total: 1,
       you: null,
-      workspaces: [{ id: "w1", name: "Acme", role: "reviewer", projectCount: 0 }],
+      workspaces: [
+        { id: "w1", name: "Acme", role: "reviewer", projectCount: 0 },
+      ],
     });
     assert.doesNotMatch(text, /create_project/);
   });
@@ -1408,6 +1411,45 @@ describe("a new, empty account (SKY-504)", () => {
     assert.match(text, /sample page/);
     assert.doesNotMatch(text, /0 open/);
     assert.doesNotMatch(text, /publish_review_link/);
+  });
+
+  test("whats_new and list_items offer the page in the chat first", () => {
+    const firstFeedback = {
+      projectId: "p1",
+      sampleUrl: "https://app.skyelight.ai/welcome?ws=s&step=pin&p=acme",
+      extensionUrl: "https://chromewebstore.google.com/detail/x",
+      projectUrl: "https://app.skyelight.ai/w/s/p/acme",
+      canAddBadge: true,
+      canPublish: true,
+    };
+    const list = renderList({
+      project: { id: "p1", name: "Acme" },
+      summary: { total: 0 },
+      items: [],
+      matched: 0,
+      firstFeedback,
+    });
+    assert.match(
+      list,
+      /publish_review_link with its complete code.*projectId p1/,
+    );
+    assert.ok(list.indexOf("complete code") < list.indexOf("sample page"));
+    // A page already up is the next step, not a second one.
+    const up = renderList({
+      project: { id: "p1", name: "Acme" },
+      summary: { total: 0 },
+      items: [],
+      matched: 0,
+      firstFeedback: {
+        ...firstFeedback,
+        reviewLink: {
+          name: "Pricing",
+          shareUrl: "https://pricing-x.skyelight.page",
+        },
+      },
+    });
+    assert.match(up, /"Pricing" is up at https:\/\/pricing-x\.skyelight\.page/);
+    assert.doesNotMatch(up, /complete code/);
   });
 
   test("the instructions the package sends cover an empty account", async () => {

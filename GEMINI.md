@@ -26,9 +26,9 @@ The user reads this, not code. For each item:
 
 For example: **New alert page:** Sidney Keith suggested a standard date picker instead of the custom one in the Timing section. Parked for later.
 
-## Hand-offs are binding
+## Hand-offs
 
-`get_item` shows whether a person handed the thread to an agent as **Investigate**, **Plan** or **Fix**. On Investigate or Plan, reply with `post_update` and change no code, even if asked to in chat. Fix is the go-ahead.
+`get_item` shows whether a person handed the thread to an agent as **Investigate**, **Plan** or **Fix**. On Investigate or Plan, reply with `post_update` and change no code. If the user asks for the change anyway, tell them how the thread is set and suggest posting a plan first, then do what they choose. On Fix, make the change.
 
 ## Sign-in
 

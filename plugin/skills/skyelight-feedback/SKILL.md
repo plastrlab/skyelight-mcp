@@ -29,10 +29,11 @@ Call `post_update` on the item: what you changed, where, and how to check it. Wh
 
 ## When a thread is handed to you
 
-A person can hand a thread to an agent as **Investigate**, **Plan** or **Fix**. `get_item` shows which one. The hand-off is binding.
+A person can hand a thread to an agent as **Investigate**, **Plan** or **Fix**. `get_item` shows which one. It is the team's default for how far to go. What the user asks for in chat comes first.
 
-- **Investigate** or **Plan**: reply on the thread with `post_update`, giving your findings or a plan, and change no code. This holds even if the user says to start in chat. The person reads it in Skyelight and decides.
-- **Fix**: this is the go-ahead. If the thread has a plan or findings, follow them. If what you find differs from the plan, say so in `post_update` instead of quietly doing something else.
+- **Investigate** or **Plan**: reply on the thread with `post_update`, giving your findings or a plan, and change no code. Asking you to go through the feedback in general doesn't change that.
+- **If the user asks you to make the change anyway:** tell them the thread is set to Investigate or Plan, and suggest posting a plan first. Then do what they choose. If you make the change, say in `post_update` that they asked for it.
+- **Fix**: make the change. If the thread has a plan or findings, follow them. If what you find differs from the plan, say so in `post_update` instead of quietly doing something else.
 
 ## Project summaries
 

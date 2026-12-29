@@ -16,6 +16,14 @@ import {
   INSIGHT_TOOLS,
   renderInsight,
 } from "./insights.js";
+import {
+  COMMENT_AND_RETURN,
+  INVITE_OTHERS,
+  PUBLISH_OFFER,
+  firstFeedbackLines,
+} from "./first-feedback.js";
+
+export { firstFeedbackLines };
 
 /**
  * What a client is told about the server on connecting, by the npm package
@@ -28,15 +36,17 @@ export const INSTRUCTIONS =
   "find_by_source shows feedback on a file before you edit it; find_similar " +
   "checks for an existing report before create_item; project_review and " +
   "decision_log hold what a project settled, for reviews and summaries. " +
-  "An item can carry a hand-off the team set: investigate, plan or fix. It is " +
-  "binding. On investigate or plan, reply on the thread with post_update and " +
-  "change no code, even if asked to in chat; the go-ahead is the hand-off being " +
-  "switched to fix in Skyelight. On fix, make the change, following any plan " +
+  "An item can carry a hand-off the team set: investigate, plan or fix. " +
+  "Follow it by default: on investigate or plan, reply on the thread with " +
+  "post_update and change no code. If the person in this chat asks for the " +
+  "change anyway, say how the thread is set and suggest posting a plan first, " +
+  "then do what they choose. On fix, make the change, following any plan " +
   "or findings already on the thread. " +
-  "A new account can be empty. With no project, or only a placeholder one, " +
-  "ask what site or app the feedback is for and call create_project; with " +
-  "no feedback yet, its " +
-  "answer says how to leave the first.";
+  "A new account can be empty. If you have made a page or component with the " +
+  "person in this chat, offer to put it at a link they can comment on: on a " +
+  "yes, call publish_review_link with its code, then read their comments " +
+  "with list_items. Otherwise ask what site or app the feedback is for and " +
+  "call create_project; its answer says how to leave the first.";
 
 const PROJECT_HINT =
   'No project. Pass projectId, or add .skyelight.json with {"projectId": "..."}.';
@@ -116,8 +126,8 @@ export function toolDefinitions(opts = {}) {
       description:
         "List feedback items (bugs, ideas, comments) people left on a Skyelight project. " +
         "Returns a summary of the project plus matching items. Start here to see what is outstanding. " +
-        "An item's hand-off (investigate, plan, fix) is set by the team and binding: on investigate " +
-        "or plan, reply on the thread and change no code.",
+        "An item's hand-off (investigate, plan, fix) is set by the team: on investigate or plan, " +
+        "reply on the thread and change no code, unless the user asks for the change.",
       inputSchema: {
         type: "object",
         properties: {
@@ -520,12 +530,12 @@ export function renderWorkspaces(result) {
     lines.push(`    ${w.id}`);
     // What an agent cannot do here, and why: a seat to ask for.
     if (w.unavailableReason) lines.push(`    ${w.unavailableReason}`);
-    // Free's monthly agent threads, and how many are left (SKY-442).
+    // Free's monthly agent tool calls, and how many are left.
     if (w.allowance) lines.push(`    ${w.allowance}`);
     // A new account: the next step, so the agent can take it here.
     if (w.projectCount === 0 && w.role !== "reviewer" && !w.unavailableReason) {
       lines.push(
-        "    No projects yet: ask what site or app the feedback is for, then call create_project.",
+        "    No projects yet: offer to publish the page you are working on together (publish_review_link), or ask what site or app the feedback is for, then call create_project.",
       );
     }
   }
@@ -551,29 +561,6 @@ function ago(ts) {
   return months < 12 ? `${months}mo ago` : `${Math.round(months / 12)}y ago`;
 }
 
-/**
- * How a project's first feedback gets in, for an empty project. The sample
- * page first, because it needs nothing installed.
- */
-export function firstFeedbackLines(ff) {
-  const lines = [
-    "Offer the person a way to leave their first feedback:",
-    `- Try it now on a sample page, nothing to install: ${ff.sampleUrl}`,
-    `- On any site, with the Chrome extension: ${ff.extensionUrl}`,
-  ];
-  if (ff.canAddBadge) {
-    lines.push(
-      "- On their own app, so reviewers need no extension: call " +
-        "publish_review_link with the app's URL. It returns a script tag " +
-        "to add; if you can edit the app's code, offer to add it.",
-    );
-  }
-  lines.push(
-    `New feedback shows up in list_items. Project page: ${ff.projectUrl}`,
-  );
-  return lines;
-}
-
 export function renderProjectCreated(result) {
   const { created, project, workspace } = result;
   const lines = [
@@ -592,8 +579,9 @@ export function renderProjects(result) {
   const { projects, total } = result;
   if (total === 0) {
     return (
-      "No projects yet. Ask what site or app the feedback is for, then " +
-      "call create_project with its name."
+      `No projects yet. ${PUBLISH_OFFER} ` +
+      "Otherwise ask what site or app the feedback is for, then call " +
+      "create_project with its name."
     );
   }
 
@@ -614,7 +602,7 @@ export function renderProjects(result) {
     // renames it while it is empty.
     if (p.placeholder) {
       lines.push(
-        "    A placeholder, made when this account connected. Ask what site or app the feedback is for, then call create_project with its name: that renames this project.",
+        `    A placeholder, made when this account connected. ${PUBLISH_OFFER} That names this project after the page. Otherwise ask what site or app the feedback is for, then call create_project with its name: that renames this project.`,
       );
     }
   }
@@ -757,18 +745,21 @@ export function renderItem(item) {
     lines.push(`Linear: ${l.identifier}${handed}. ${l.url}`);
   }
 
-  // The mode is the ask, and it binds. An agent that reads "investigate"
-  // or "plan" and changes code has done the wrong job well, and one told
-  // "start" in chat while a thread says plan must still stop at the plan:
-  // the go-ahead is the hand-off being switched to fix in Skyelight.
+  // The mode is the team's ask, and the default. An agent that reads
+  // "investigate" or "plan" and changes code unasked has done the wrong job
+  // well. The person in the chat still comes first (Anthropic's directory
+  // policy: a plugin's instructions may not outrank the user): when they ask
+  // for the change, the agent says how the thread is set, then does as told.
+  const IF_ASKED =
+    "If the user asks for the change anyway, tell them this thread is set to";
   const ASKS = {
     investigate:
       "investigate — find out what is going on and reply on this thread with post_update. " +
-      "Change no code, even if asked to in chat",
+      `Change no code. ${IF_ASKED} Investigate and suggest posting findings first, then do what they choose`,
     plan:
       "plan — reply on this thread with the change you would make and what it touches " +
-      "(post_update), then stop. Change no code, even if asked to in chat: the go-ahead " +
-      "is someone switching the hand-off to Fix in Skyelight",
+      "(post_update), then stop. Change no code. " +
+      `${IF_ASKED} Plan and suggest posting a plan first, then do what they choose`,
     fix:
       "fix — make the change, following any plan or findings already on this thread, " +
       "and report back on it with post_update",
@@ -991,7 +982,8 @@ export function renderPublished(result) {
     `Share link: ${result.shareUrl}`,
     `Project: ${result.projectUrl}${result.createdProject ? " (new project)" : ""}`,
     `prototypeId ${result.prototypeId}: pass it to publish the next version at the same link.`,
-    "Anyone with the share link can open it; people sign in to Skyelight to leave pins.",
+    ...(result.newPrototype ? [COMMENT_AND_RETURN] : []),
+    `Anyone with the share link can open the page. ${INVITE_OTHERS}`,
   ];
   return lines.join("\n");
 }

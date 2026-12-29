@@ -15,6 +15,8 @@
  * because many clients only show a model the text.
  */
 
+import { firstFeedbackLines } from "./first-feedback.js";
+
 export function insightToolDefinitions() {
   return [
     {
@@ -414,7 +416,11 @@ export function renderWhatsNew(r) {
     `${r.project.name}, ${window}${r.firstBriefing ? " (your first briefing, so the last 7 days)" : ""}:`,
   );
   if (total === 0) {
-    out.push("Nothing new.");
+    if (r.firstFeedback) {
+      out.push("No feedback yet.", "", ...firstFeedbackLines(r.firstFeedback));
+    } else {
+      out.push("Nothing new.");
+    }
     return out.join("\n");
   }
   out.push(

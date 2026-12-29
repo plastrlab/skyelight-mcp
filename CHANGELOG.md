@@ -11,6 +11,29 @@ keeps working. A **patch** is a fix or a wording change. A **major** would be
 removing a tool or an argument, or changing what an existing field means, and
 there has not been one.
 
+## 1.4.0 — 2026-12-29
+
+### Changed
+
+- **What the person asks for in chat comes before a hand-off.** On a thread
+  set to Investigate or Plan, the agent still replies with `post_update` and
+  changes no code by default. If the person asks it to make the change anyway,
+  it says how the thread is set, suggests posting a plan first, then does what
+  they choose. Before, it refused until the hand-off was switched to Fix. The
+  Claude Code, Cursor and Codex plugins are 1.0.8 with the same wording.
+- **An empty account offers the page in the chat first.** With no feedback
+  yet, `list_projects`, `list_items`, `create_project` and `whats_new` tell
+  the agent to offer to publish the page it is making with the person
+  (`publish_review_link` with its code), after a yes. Once one is up, they
+  point to its link. The sample page, the extension and the script tag come
+  after. `firstFeedback` gains `projectId`, `canPublish` and `reviewLink`.
+- **`publish_review_link` says what to do next:** open it, comment, come back
+  to the chat. It also names an empty placeholder project after the page.
+- **Free counts tool calls, not agent threads.** This is a change on the
+  server, so it applies to every version of the package: on Free, every tool
+  call counts one, 25 a month per organization. The README says so, and the
+  allowance line `list_workspaces` shows reads "agent tool calls".
+
 ## 1.3.0 — 2026-11-30
 
 ### Changed

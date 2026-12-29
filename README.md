@@ -26,7 +26,7 @@ Two ways to connect, with the same nineteen tools either way:
   browser sign-in is not an option.
 
 Every plan includes every tool, Free included, for owners, admins and
-collaborators. On Free, your agent gets 25 agent threads a month; Pro and
+collaborators. On Free, your agent gets 25 tool calls a month; Pro and
 above have no limit. A reviewer reads and comments in the web app but does
 not get agent tools.
 
@@ -279,13 +279,12 @@ can do in that workspace, and nothing more:
   collaborators. A reviewer is refused with the reason — the workspace is listed
   and marked rather than hidden, so you are told which gate closed instead of
   being told it does not exist.
-- **On Free**, your agent gets **25 agent threads a month**. Two things
-  count: each conversation, once, on its first call of any tool, listing
-  included; and each thread the first time in the month `get_item`,
-  `post_update`, `set_status`, `assign` or `merge_items` touches it. So
-  "what feedback do I have?" then "fix that one" is 2. Nothing counted is
-  given back. `list_workspaces` says how many are left, and at the limit
-  anything new is refused with the reset date. Free hosts one prototype.
+- **On Free**, your agent gets **25 tool calls a month** per organization.
+  Every tool call counts one, whatever it does: listing, reading, replying
+  and resolving alike, through this server or the REST API. Connecting and
+  loading the tool list don't count. `list_workspaces` says how many are
+  left, and once they are used the next call is refused with the reset
+  date. Free hosts one prototype.
 - Adding a deployed app's address to Review Links is for owners and admins.
 - Owners, admins and collaborators read, reply, raise items and change any
   thread's status.
