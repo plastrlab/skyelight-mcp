@@ -11,6 +11,11 @@ keeps working. A **patch** is a fix or a wording change. A **major** would be
 removing a tool or an argument, or changing what an existing field means, and
 there has not been one.
 
+## Plugin 1.0.11 — 2026-12-29
+
+The npm package is unchanged. The Claude plugin's icon is back where it was,
+byte for byte: Claude's directory doesn't accept an update that changes it.
+
 ## Plugin 1.0.10 — 2026-12-29
 
 The npm package is unchanged. The Cursor and ChatGPT plugin files moved out of

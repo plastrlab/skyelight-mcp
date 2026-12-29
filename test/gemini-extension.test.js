@@ -1,5 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -73,6 +74,21 @@ describe("the Gemini CLI extension", () => {
     ]) {
       assert.equal(read(`plugin-cursor-chatgpt/${file}`), read(`plugin/${file}`), file);
     }
+  });
+
+  // An update must keep every image as it is in the live version, path and
+  // bytes, or the directory refuses it. It refused plugin 1.0.10 on that.
+  test("the plugin's only image is the icon that is live, unchanged", () => {
+    const images = readdirSync(join(root, "plugin"), { recursive: true }).filter((f) =>
+      /\.(png|jpe?g|gif|webp|ico|svg)$/i.test(f),
+    );
+    assert.deepEqual(images, ["icon.png"]);
+    assert.equal(json("plugin/.claude-plugin/plugin.json").icon, "./icon.png");
+    const bytes = readFileSync(join(root, "plugin/icon.png"));
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      "b5884668dc67b7a965452405dac514604e223d61964f1a784eb73cf6916e51fa",
+    );
   });
 
   // Anthropic's directory refuses files outside this list, and files Claude
