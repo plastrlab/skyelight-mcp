@@ -11,6 +11,12 @@ keeps working. A **patch** is a fix or a wording change. A **major** would be
 removing a tool or an argument, or changing what an existing field means, and
 there has not been one.
 
+## Plugin 1.0.12 — 2026-12-29
+
+The npm package is unchanged. The Claude plugin's README and skills have no
+code blocks, web addresses or variables, which Claude's directory refuses in an
+update. The skills do the same work.
+
 ## Plugin 1.0.11 — 2026-12-29
 
 The npm package is unchanged. The Claude plugin's icon is back where it was,

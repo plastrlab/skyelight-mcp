@@ -65,14 +65,38 @@ describe("the Gemini CLI extension", () => {
   });
 
   // Cursor and ChatGPT read the same skills from a folder of their own.
-  test("the Cursor and ChatGPT plugin carries the same files, word for word", () => {
+  test("the Cursor and ChatGPT plugin has the same skills and server, word for word", () => {
     for (const file of [
       ...readdirSync(join(root, "plugin/skills")).map((name) => `skills/${name}/SKILL.md`),
       ".mcp.json",
-      "LICENSE.md",
-      "README.md",
     ]) {
       assert.equal(read(`plugin-cursor-chatgpt/${file}`), read(`plugin/${file}`), file);
+    }
+  });
+
+  // Once a plugin is live, the directory refuses any update to its text while
+  // any file holds one of these ("Text changed in a plugin with commands").
+  // It matches words, so harmless text counts. It refused plugin 1.0.11 for
+  // a code block in the README.
+  test("the plugin's text has no commands, code blocks or addresses", () => {
+    const banned = [
+      [/```|~~~|^(?: {4}|\t)/m, "a code block"],
+      [/https?:|www\.|[\w-]+@[\w-]+/i, "a web or email address"],
+      [/\b[\w-]*\.[a-z]{2,}\b/i, "a dotted name, read as an address"],
+      [/\]\(|<\w+[^>]*>|&#?\w+;/, "a link, tag or character code"],
+      [/\$\w|\$\{/, "a variable"],
+      [/(^|\s)--\w/, "an option"],
+      [/\b(install\w*|download\w*|npm|npx|pnpm|yarn|pip3?|brew|curl|wget)\b/i, "an install word"],
+      [/\b(image|icon|logo|font|screenshot)s?\b/i, "a word that may point at the icon"],
+      [/\b(token|secret|password|api key|credential)s?\b/i, "a credential word"],
+    ];
+    const files = readdirSync(join(root, "plugin"), { recursive: true }).filter((f) => f.endsWith(".md"));
+    assert.equal(files.length, 4);
+    for (const file of files) {
+      const text = read(`plugin/${file}`);
+      for (const [pattern, what] of banned) {
+        assert.ok(!pattern.test(text), `${file} has ${what}: ${text.match(pattern)?.[0]}`);
+      }
     }
   });
 
@@ -101,6 +125,7 @@ describe("the Gemini CLI extension", () => {
       .map((f) => join(f.parentPath ?? f.path, f.name).slice(join(root, "plugin").length + 1));
     assert.ok(files.length > 0);
     for (const file of files) {
+      if (file === "LICENSE") continue;
       assert.match(file, /\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/, file);
       assert.match(file, /^(\.claude-plugin\/|\.mcp\.json$|[^.])/, file);
       assert.doesNotMatch(file, /(^|\/)(commands|agents|hooks|bin)\/|(^|\/)settings[^/]*\.json$/, file);

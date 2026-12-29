@@ -1,14 +1,14 @@
 {
   "name": "skyelight",
   "displayName": "Skyelight",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Read the feedback people pinned on your app, see it by source file before you edit, and report back when the work is done.",
   "author": {
     "name": "Skyelight",
     "email": "support@skyelight.ai",
     "url": "https://skyelight.ai"
   },
-  "homepage": "https://skyelight.ai/docs/mcp?utm_source=claude-code-plugin",
+  "homepage": "https://skyelight.ai/docs/mcp",
   "repository": "https://github.com/plastrlab/skyelight-mcp",
   "license": "MIT",
   "keywords": [
