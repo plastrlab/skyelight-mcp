@@ -28,7 +28,7 @@ describe("the Gemini CLI extension", () => {
   });
 
   test("signs in as the same pre-registered client as Cursor", () => {
-    const cursor = json("plugin/.cursor-plugin/plugin.json");
+    const cursor = json("plugin-cursor-chatgpt/.cursor-plugin/plugin.json");
     const { oauth } = ext.mcpServers.skyelight;
     assert.equal(oauth.clientId, cursor.mcpServers.skyelight.auth.CLIENT_ID);
     assert.equal(
@@ -63,9 +63,22 @@ describe("the Gemini CLI extension", () => {
     }
   });
 
+  // Cursor and ChatGPT read the same skills from a folder of their own.
+  test("the Cursor and ChatGPT plugin carries the same files, word for word", () => {
+    for (const file of [
+      ...readdirSync(join(root, "plugin/skills")).map((name) => `skills/${name}/SKILL.md`),
+      ".mcp.json",
+      "LICENSE.md",
+      "README.md",
+    ]) {
+      assert.equal(read(`plugin-cursor-chatgpt/${file}`), read(`plugin/${file}`), file);
+    }
+  });
+
   // Anthropic's directory refuses files outside this list, and files Claude
   // Code loads as a command, an agent or settings, unless the publisher is
-  // Verified. It refused plugin 1.0.8 on that rule.
+  // Verified. That includes another tool's settings, such as a
+  // `.cursor-plugin` folder. It refused plugins 1.0.8 and 1.0.9 on that rule.
   test("the plugin folder holds only what Claude's directory accepts", () => {
     const files = readdirSync(join(root, "plugin"), { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())
@@ -73,6 +86,7 @@ describe("the Gemini CLI extension", () => {
     assert.ok(files.length > 0);
     for (const file of files) {
       assert.match(file, /\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/, file);
+      assert.match(file, /^(\.claude-plugin\/|\.mcp\.json$|[^.])/, file);
       assert.doesNotMatch(file, /(^|\/)(commands|agents|hooks|bin)\/|(^|\/)settings[^/]*\.json$/, file);
     }
   });
